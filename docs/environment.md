@@ -29,7 +29,7 @@
 | `S3_REGION` | 已设置 | 签名所需 region，以现有服务商为准。 |
 | `S3_ACCESS_KEY` | 已设置 | 服务端访问 ID，映射为 SDK 的 `accessKeyId`。 |
 | `S3_SECRET_KEY` | 已设置 | 服务端访问密钥，映射为 SDK 的 `secretAccessKey`。 |
-| `APP_URL` | 缺失，本地可用默认值 | 应用 origin，初始 `http://localhost:3000`；显式传给 Better Auth 的 `baseURL` 并配置可信来源，不重复要求 `BETTER_AUTH_URL`。 |
+| `APP_URL` | 本地可用默认值，生产由 Compose 设置 | 应用 origin，本地 `http://localhost:3000`，生产 `https://canvas.ai-video.site`；显式传给 Better Auth 的 `baseURL` 并配置可信来源，不重复要求 `BETTER_AUTH_URL`。Compose 的 `environment` 优先于 `deploy/runtime.env`；修改后需重新创建容器。 |
 
 ## 已确定方案与条件配置
 

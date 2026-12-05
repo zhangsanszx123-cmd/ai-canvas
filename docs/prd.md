@@ -6,6 +6,11 @@
 
 ## 已确认需求与决策
 
+### 生产访问与认证
+
+- 生产站点使用 `https://canvas.ai-video.site`，支持用户自主注册和登录。
+- 生产 `APP_URL` 与公开 HTTPS origin 保持一致，用于 Better Auth 的基础 URL 和可信来源；不关闭 Origin 安全校验。
+
 ### 数据库连接
 
 - 使用项目根目录 `.env` 中的 `DATABASE_URL` 连接 PostgreSQL 数据库。

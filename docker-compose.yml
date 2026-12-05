@@ -7,7 +7,7 @@ x-runtime: &runtime
     - path: ./deploy/runtime.env
       format: raw
   environment:
-    APP_URL: http://43.143.85.207:8082
+    APP_URL: https://canvas.ai-video.site
     DB_CA_CERT: /run/secrets/postgres-ca.pem
     DB_TLS_SERVERNAME: 43.143.85.207
   volumes:

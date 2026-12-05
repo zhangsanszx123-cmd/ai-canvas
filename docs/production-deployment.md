@@ -3,7 +3,7 @@
 ## Parameters
 
 - Repository: `zhangsanszx123-cmd/ai-canvas` (private).
-- Public origin: `http://43.143.85.207:8082`.
+- Public origin: `https://canvas.ai-video.site`.
 - SSH user: `ubuntu`, port `22`; dedicated key: `~/.ssh/ai-canvas-deploy`.
 - Project directory: `/opt/projects/ai-canvas`.
 - Compose project / image: `ai-canvas`.
@@ -15,7 +15,7 @@
 
 Next.js standalone and one persistent worker run from the same verified image. Worker uses a PostgreSQL advisory lock; run only one worker against a database. PostgreSQL holds accounts, sessions, canvas state and task leases. S3 holds images; no local business-data bind mounts are needed. The app and worker each have a 1 GiB memory limit.
 
-Edit `/opt/projects/ai-canvas/deploy/runtime.env` directly on the server (mode 600). Required variables: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `TOAPIS_API_KEY`, `DEEPSEEK_API_KEY`. Optional variables follow `.env.example` and `docs/environment.md`. Never send values in chat or commit this file. Compose supplies `APP_URL=http://43.143.85.207:8082` and `DB_CA_CERT=/run/secrets/postgres-ca.pem` and `DB_TLS_SERVERNAME=43.143.85.207` (verified certificate SAN). HTTP requires session cookies without Secure; verify the installed Better Auth behavior before launch. SMTP is optional.
+Edit `/opt/projects/ai-canvas/deploy/runtime.env` directly on the server (mode 600). Required variables: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `TOAPIS_API_KEY`, `DEEPSEEK_API_KEY`. Optional variables follow `.env.example` and `docs/environment.md`. Never send values in chat or commit this file. Compose supplies `APP_URL=https://canvas.ai-video.site` and `DB_CA_CERT=/run/secrets/postgres-ca.pem` and `DB_TLS_SERVERNAME=43.143.85.207` (verified certificate SAN). Compose `environment` overrides `runtime.env`, so changing `APP_URL` only in that file has no effect. The Docker build uses the same public origin for static metadata. SMTP is optional.
 
 The existing dedicated `ai-canvas` database is retained. Production uses `ai_canvas_app`, a dedicated non-superuser role with schema usage and application-table DML permissions; it cannot create databases, roles or schema objects. Migration history is read-only. The generated role credential is stored only in server runtime.env. The internal database name must match its TLS certificate, or use an explicitly verified certificate identity; never disable verification. The CA is mounted read-only from `deploy/secrets/postgres-ca.pem`. The existing shared PostgreSQL currently publishes 5432 publicly; changing that shared service requires separate coordination because local development may depend on it. An application container must use the internal Docker network, not the public published port.
 
@@ -25,11 +25,11 @@ Review pending SQL migrations before running them manually; CI and container sta
 
 GitHub Environment `production` permits only `main`. Five environment secrets hold SSH host, port, user, private key and trusted known_hosts. Build uses only placeholder configuration, never production credentials. The workflow runs typecheck, lint and service-free regression tests, builds linux/amd64, computes the portable config digest, uploads a one-day artifact, and sends it over SSH. The receiving scripts verify archive SHA-256, image config digest and local image identity, then await health for both app and worker. Failures restore the previous image for both services.
 
-Public port 8082 must be allowed by the cloud firewall. OpenResty listens on 8082 and forwards to `127.0.0.1:13002`; use `$http_host` to preserve the port, replace forwarded client IP with `$remote_addr`, disable proxy buffering and permit at least 10 MB image uploads. Do not expose 13002 publicly. Authentication rate limiting depends on the proxy supplying a trustworthy client IP.
+The public HTTPS virtual host for `canvas.ai-video.site` must forward to the application and preserve the original host and HTTPS scheme. Replace forwarded client IP with a trustworthy client IP, disable proxy buffering and permit at least 10 MB image uploads. Do not expose 13002 publicly. Authentication rate limiting depends on the proxy supplying a trustworthy client IP. `deploy/openresty-8082.conf` is the legacy IP/HTTP proxy template, not the HTTPS domain configuration.
 
 ## Verify and rollback
 
-Check `docker compose ps`, homepage, static assets, public project API, login with a nonexistent account (expect authentication failure, not INVALID_ORIGIN), and no public connection to port 13002. Check worker health and database TLS. Verify login cookies over HTTP. Real paid model generation requires a separate explicit test; do not claim it was tested merely because containers are healthy.
+Check `docker compose ps`, homepage, static assets, public project API, login with a nonexistent account from `Origin: https://canvas.ai-video.site` (expect authentication failure, not INVALID_ORIGIN), and no public connection to port 13002. Check worker health and database TLS. Verify login cookies over HTTPS, including the Secure attribute. Real paid model generation requires a separate explicit test; do not claim it was tested merely because containers are healthy.
 
 Rollback: `bash deploy/deploy.sh "$(cat deploy/previous-image)"`. Retain current and previous images. Environment changes require force-recreation of both services. Back up the database, S3 objects, runtime.env, CA, and release history; protect backups of secrets.
 

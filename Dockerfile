@@ -7,7 +7,7 @@ COPY package.json package-lock.json ./
 RUN --mount=type=cache,id=npm,target=/root/.npm npm ci
 FROM deps AS build
 COPY . .
-ARG APP_URL=http://43.143.85.207:8082
+ARG APP_URL=https://canvas.ai-video.site
 # Non-secret placeholders only: page rendering must not require production services.
 RUN APP_URL=$APP_URL DATABASE_URL=postgresql://build:build@127.0.0.1/build BETTER_AUTH_SECRET=build-placeholder-secret-at-least-32-characters npm run build
 RUN ./node_modules/.bin/esbuild scripts/worker.ts --bundle --platform=node --format=esm --packages=external --alias:next/server=next/server.js --outfile=worker.mjs
