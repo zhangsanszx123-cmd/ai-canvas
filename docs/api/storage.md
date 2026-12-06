@@ -4,7 +4,7 @@
 
 用户已确认使用现有 S3 兼容存储，不使用 Supabase Storage。已接入 `.env` 中的 `S3_ACCESS_KEY`、`S3_SECRET_KEY`、`S3_BUCKET`、`S3_ENDPOINT` 和 `S3_REGION`，真实上传、签名读取、浏览器图片显示及结果转存均已通过测试，测试对象已清理。密钥不写入文档。
 
-配置名称见 [环境变量说明](../environment.md)。`S3_FORCE_PATH_STYLE` 仅在服务商要求时启用，临时凭据才需要 `S3_SESSION_TOKEN`。实现使用 AWS SDK v3 的 S3 客户端和预签名工具，不假定兼容服务完全等同于 AWS。
+配置名称见 [环境变量说明](../environment.md)。当前使用 `S3_ENDPOINT=https://s3.ai-video.site` 和 `S3_FORCE_PATH_STYLE=true`，通过 HTTPS 反向代理访问现有 S3 API。Compose 显式设置这两项，优先于服务器 runtime.env；域名变更时同步更新本地配置与 Compose，重新创建 app 和 worker。Bucket、密钥与既有对象不变，无需迁移图片。临时凭据才需要 `S3_SESSION_TOKEN`。实现使用 AWS SDK v3 的 S3 客户端和预签名工具，不假定兼容服务完全等同于 AWS。
 
 ## 上传与访问
 

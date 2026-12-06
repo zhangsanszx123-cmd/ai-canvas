@@ -13,6 +13,8 @@
 
 ## Runtime and data
 
+Storage uses `S3_ENDPOINT=https://s3.ai-video.site` and `S3_FORCE_PATH_STYLE=true`. Compose explicitly supplies both, overriding runtime.env; preserve the existing bucket, region and credentials. The HTTPS virtual host proxies the S3 API, not the management console. Verify signed image reads, uploads and downloads after changing this endpoint; recreate both app and worker.
+
 Next.js standalone and one persistent worker run from the same verified image. Worker uses a PostgreSQL advisory lock; run only one worker against a database. PostgreSQL holds accounts, sessions, canvas state and task leases. S3 holds images; no local business-data bind mounts are needed. The app and worker each have a 1 GiB memory limit.
 
 Edit `/opt/projects/ai-canvas/deploy/runtime.env` directly on the server (mode 600). Required variables: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `TOAPIS_API_KEY`, `DEEPSEEK_API_KEY`. Optional variables follow `.env.example` and `docs/environment.md`. Never send values in chat or commit this file. Compose supplies `APP_URL=https://canvas.ai-video.site` and `DB_CA_CERT=/run/secrets/postgres-ca.pem` and `DB_TLS_SERVERNAME=43.143.85.207` (verified certificate SAN). Compose `environment` overrides `runtime.env`, so changing `APP_URL` only in that file has no effect. The Docker build uses the same public origin for static metadata. SMTP is optional.

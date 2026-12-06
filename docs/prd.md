@@ -10,6 +10,7 @@
 
 - 生产站点使用 `https://canvas.ai-video.site`，支持用户自主注册和登录。
 - 生产 `APP_URL` 与公开 HTTPS origin 保持一致，用于 Better Auth 的基础 URL 和可信来源；不关闭 Origin 安全校验。
+- 图片存储使用现有 S3 服务的 HTTPS API 域名 `https://s3.ai-video.site`，启用路径式访问；保留原 bucket、对象和访问凭据，不迁移已有图片。
 
 ### 数据库连接
 
