@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit",
     "test:integration": "node --env-file=.env --conditions=react-server --import tsx tests/integration.ts",
     "dev:all": "node scripts/dev.mjs",
-    "format": "prettier --write \"components/canvas/**/*.{ts,tsx}\" \"lib/*.ts\" \"scripts/*.{ts,mjs}\" \"tests/*.ts\" \"app/**/*.{ts,tsx}\" app/globals.css proxy.ts",
+    "format": "prettier --write \"components/canvas/**/*.{ts,tsx}\" \"lib/*.ts\" \"scripts/*.{ts,mjs}\" \"tests/*.ts\" \"app/**/*.{ts,tsx}\" app/globals.css",
     "test:registration": "node --env-file=.env --conditions=react-server --import tsx tests/registration-ui.ts",
     "test:agent": "node --env-file=.env --conditions=react-server --import tsx tests/agent-api.ts",
     "test:agent:ui": "node --env-file=.env --conditions=react-server --import tsx tests/agent-ui.ts",

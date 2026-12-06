@@ -51,29 +51,28 @@ async function main() {
     });
     await expect(picker).toBeVisible();
     await picker.click();
-    await page
-      .getByLabel("上传 Skill 文件")
-      .setInputFiles({
-        name: "SKILL.md",
-        mimeType: "text/markdown",
-        buffer: file,
-      });
-    await expect(page.locator(".skill-select")).toHaveCount(1);
-    const description = page.locator(".skill-description");
+    await page.getByLabel("上传 Skill 文件").setInputFiles({
+      name: "SKILL.md",
+      mimeType: "text/markdown",
+      buffer: file,
+    });
+    await expect(page.locator(".skill-select")).toHaveCount(4);
+    const personal = page
+      .locator(".skill-select")
+      .filter({ hasText: "wechat-cover" });
+    const description = personal.locator(".skill-description");
     assert((await description.boundingBox())!.height <= 37);
-    await page.locator(".skill-select").click();
+    await personal.click();
     await picker.click();
-    await page.locator(".skill-select").click();
+    await personal.click();
     await expect(page.locator(".selected-skill")).toContainText("wechat-cover");
     const article =
       "# 专注边界\n\n会议过多打断远程工作的专注。\n\n建议用文档异步沟通，保留必要的实时决策。\n\n最后要明确同步与异步的边界，而不是消灭全部会议。";
-    await page
-      .locator('.composer > input[type="file"]')
-      .setInputFiles({
-        name: "article.md",
-        mimeType: "text/markdown",
-        buffer: Buffer.from(article),
-      });
+    await page.locator('.composer > input[type="file"]').setInputFiles({
+      name: "article.md",
+      mimeType: "text/markdown",
+      buffer: Buffer.from(article),
+    });
     await expect(page.getByRole("button", { name: "移除参考图" })).toHaveCount(
       1,
     );
@@ -103,7 +102,7 @@ async function main() {
     await expect(page.locator(".selected-skill")).toHaveCount(0);
     await picker.click();
     await page.getByRole("button", { name: "移除技能 wechat-cover" }).click();
-    await expect(page.locator(".skill-select")).toHaveCount(0);
+    await expect(page.locator(".skill-select")).toHaveCount(3);
     await page.keyboard.press("Escape");
     await expect(page.locator(".sent-skill")).toHaveText(
       "Skill · wechat-cover",

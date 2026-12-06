@@ -52,6 +52,8 @@
 
 ### 账号与项目技能
 
+公开技能以受控内置目录维护，不写入个人技能表。公开 API 只按固定 id/slug 查找三份 Markdown（brand-identity-suite、ecommerce-product-suite、creative-poster-series），不接受任意文件路径。Agent 的 skillFor 在项目认证及所有权核对后读取公开规则，个人/项目技能仍走原 SQL 权限校验。公开技能不提供删除或复制到账号库的管理操作。/skills 可选会话，仅登录才挂载个人 SkillLibrary；原仅保护 /skills 的 Cookie proxy 移除，真实权限仍在 API 验证。构建显式追踪三份规则；Docker 同时复制 public 目录，确保本地生成的封面在生产可用。封面原图保存在 docs/images/skills，展示版为 public/skills/*.webp，不依赖 S3。图片标为效果示意，非 Agent 效果验收。
+
 迁移 006 保留 ac_skills 原有项目外键与项目内唯一约束，将 project_id 放宽为可空；NULL 表示账号技能，额外以 owner_id/name 的部分唯一索引限制账号库同名记录。原项目技能不自动迁移或改写。项目选择列表合并本项目与当前账号技能，Agent 逐次校验 owner_id 且仅允许当前 project_id 或 NULL；复制到账号库通过 INSERT SELECT 校验来源归属并使用唯一冲突保护，不覆盖旧记录。公开项目接口不包含技能正文。
 
 输入快捷菜单只在客户端解析光标前的 / 与 @ 片段，复用原 Skill ID 和附件 ID 提交协议；不将可见标签当作服务端权限依据。模型及真实生图供应商流程保持原有实现。

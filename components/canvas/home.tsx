@@ -8,9 +8,11 @@ import type { GenerationInput } from "@/lib/models";
 export function CreativeHome({
   authenticated = true,
   cases = [],
+  initialSkill = null,
 }: {
   authenticated?: boolean;
   cases?: ShowcaseCase[];
+  initialSkill?: Skill | null;
 }) {
   const pending = useRef<{ payload: string; key: string } | null>(null);
   const projectRequest = useRef<Promise<string> | null>(null);
@@ -80,6 +82,9 @@ export function CreativeHome({
         <div className="gallery-creation" id="create">
           <div className="home-composer">
             <Composer
+              key={initialSkill?.id || "default"}
+              initialSkill={initialSkill}
+              publicSkillsOnly={!authenticated}
               projectId={projectId}
               ensureProject={ensureProject}
               onSend={send}

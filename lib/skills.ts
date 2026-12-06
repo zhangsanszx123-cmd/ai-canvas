@@ -34,6 +34,9 @@ export function parseSkill(source: string) {
   return { ...fields.data, body: match[2], source };
 }
 export async function skillFor(owner: string, project: string, id: string) {
+  const { findPublicSkill } = await import("./public-skills");
+  const published = findPublicSkill(id);
+  if (published) return published;
   const { rows } = await getDb().query(
     "SELECT id,name,description,body,source FROM ac_skills WHERE id=$1 AND owner_id=$2 AND (project_id=$3 OR project_id IS NULL)",
     [id, owner, project],

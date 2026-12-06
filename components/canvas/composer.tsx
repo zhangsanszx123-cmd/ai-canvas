@@ -71,6 +71,8 @@ type Props = {
     skill?: Skill | null,
   ) => Promise<void>;
   onUpload?: () => void;
+  initialSkill?: Skill | null;
+  publicSkillsOnly?: boolean;
 };
 export function Composer({
   projectId,
@@ -85,9 +87,13 @@ export function Composer({
   onRequireLogin,
   onAgentSend,
   onUpload,
+  initialSkill,
+  publicSkillsOnly = false,
 }: Props) {
   const [prompt, setPrompt] = useState("");
-  const [selectedSkill, setSelectedSkill] = useState<Skill | null>(null);
+  const [selectedSkill, setSelectedSkill] = useState<Skill | null>(
+    initialSkill || null,
+  );
   const [attachments, setAttachments] = useState<Asset[]>([]);
   const [mode, setMode] = useState<"agent" | "image">(
     onAgentSend ? "agent" : "image",
@@ -125,7 +131,7 @@ export function Composer({
   const commandKind = command?.kind;
   useEffect(() => {
     if (!commandKind) return;
-    if (onRequireLogin) {
+    if (onRequireLogin && commandKind !== "skill") {
       onRequireLogin();
       return;
     }
@@ -134,15 +140,20 @@ export function Composer({
     setCommandError("");
     setSuggestions({ skills: [], assets: [] });
     const fetchItems = async () => {
-      if (commandKind === "skill")
+      if (commandKind === "skill") {
+        const [personal, published] = await Promise.all([
+          onRequireLogin || publicSkillsOnly
+            ? Promise.resolve({ items: [] as Skill[] })
+            : api<{ items: Skill[] }>(
+                projectId ? `projects/${projectId}/skills` : "skills",
+              ),
+          api<{ items: Skill[] }>("public/skills"),
+        ]);
         return {
-          skills: (
-            await api<{ items: Skill[] }>(
-              projectId ? `projects/${projectId}/skills` : "skills",
-            )
-          ).items,
+          skills: [...published.items, ...personal.items],
           assets: [],
         };
+      }
       if (availableAssets) return { skills: [], assets: availableAssets };
       if (!projectId) return { skills: [], assets: [] };
       return {
@@ -164,7 +175,13 @@ export function Composer({
     return () => {
       current = false;
     };
-  }, [commandKind, projectId, availableAssets, onRequireLogin]);
+  }, [
+    commandKind,
+    projectId,
+    availableAssets,
+    onRequireLogin,
+    publicSkillsOnly,
+  ]);
   const options: {
     id: string;
     name: string;
@@ -175,8 +192,8 @@ export function Composer({
     commandKind === "skill"
       ? suggestions.skills.map((skill) => ({
           id: skill.id,
-          name: skill.name,
-          description: `${skill.scope === "account" ? "账号技能" : "项目技能"} · ${skill.description}`,
+          name: skill.displayName || skill.name,
+          description: `${skill.scope === "public" ? "公开技能" : skill.scope === "account" ? "账号技能" : "项目技能"} · ${skill.description}`,
           skill,
         }))
       : suggestions.assets.map((asset, index) => ({
@@ -487,6 +504,7 @@ export function Composer({
           )}
           {(projectId || ensureProject) && onAgentSend && mode === "agent" && (
             <SkillPicker
+              publicOnly={Boolean(onRequireLogin) || publicSkillsOnly}
               projectId={projectId}
               selected={selectedSkill}
               onBusy={setSkillUploading}
@@ -500,7 +518,7 @@ export function Composer({
               onClick={() => setSelectedSkill(null)}
               aria-label="取消本次 Skill"
             >
-              {selectedSkill.name}
+              {selectedSkill.displayName || selectedSkill.name}
               <X size={12} />
             </button>
           )}

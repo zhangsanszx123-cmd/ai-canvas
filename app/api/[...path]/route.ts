@@ -26,6 +26,7 @@ import { listProjects } from "@/lib/project-list";
 import { publicProject, publicAssetUrl } from "@/lib/public-projects";
 import { enqueueImageAction } from "@/lib/image-action-jobs";
 import { assetContentResponse } from "@/lib/asset-response";
+import { findPublicSkill, publicSkillOptions } from "@/lib/public-skills";
 
 type Context = { params: Promise<{ path: string[] }> };
 function publicTask(row: Record<string, unknown>) {
@@ -59,6 +60,22 @@ async function dispatch(request: Request, context: Context) {
     return { mailReady: mailReady() };
   if (method !== "GET") checkOrigin(request);
   if (method === "GET" && path[0] === "public") {
+    if (path[1] === "skills") {
+      if (path.length === 2) return { items: publicSkillOptions() };
+      const skill = findPublicSkill(path[2]);
+      if (!skill) throw new HttpError(404, "公开技能不存在");
+      if (path.length === 3) return skill;
+      if (path.length === 4 && path[3] === "download")
+        return new Response(skill.source, {
+          headers: {
+            "Content-Type": "text/markdown; charset=utf-8",
+            "Content-Disposition": 'attachment; filename="SKILL.md"',
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff",
+          },
+        });
+      throw new HttpError(404, "接口不存在");
+    }
     if (path[1] === "projects" && path.length === 2)
       return listProjects(null, url.searchParams);
     if (path[1] === "projects" && path.length === 3)

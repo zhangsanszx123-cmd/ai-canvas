@@ -14,12 +14,14 @@ export function SkillPicker({
   onSelect,
   disabled,
   onBusy,
+  publicOnly = false,
 }: {
   projectId?: string;
   selected: Skill | null;
   onSelect: (skill: Skill | null) => void;
   disabled?: boolean;
   onBusy?: (busy: boolean) => void;
+  publicOnly?: boolean;
 }) {
   const [open, setOpen] = useState(false),
     [items, setItems] = useState<Skill[]>([]),
@@ -29,13 +31,15 @@ export function SkillPicker({
   const input = useRef<HTMLInputElement>(null);
   async function load() {
     try {
-      setItems(
-        (
-          await api<{ items: Skill[] }>(
-            projectId ? `projects/${projectId}/skills` : "skills",
-          )
-        ).items,
-      );
+      const [personal, published] = await Promise.all([
+        publicOnly
+          ? Promise.resolve({ items: [] as Skill[] })
+          : api<{ items: Skill[] }>(
+              projectId ? `projects/${projectId}/skills` : "skills",
+            ),
+        api<{ items: Skill[] }>("public/skills"),
+      ]);
+      setItems([...published.items, ...personal.items]);
       setError("");
     } catch (e) {
       setError((e as Error).message);
@@ -95,16 +99,18 @@ export function SkillPicker({
           className="skill-menu"
           onCloseAutoFocus={(e) => e.preventDefault()}
         >
-          <button
-            className="skill-upload"
-            onClick={() => input.current?.click()}
-            disabled={uploading}
-          >
-            <Upload size={15} />
-            {projectId ? "上传到本项目" : "上传 SKILL.md"}
-          </button>
+          {!publicOnly && (
+            <button
+              className="skill-upload"
+              onClick={() => input.current?.click()}
+              disabled={uploading}
+            >
+              <Upload size={15} />
+              {projectId ? "上传到本项目" : "上传 SKILL.md"}
+            </button>
+          )}
           <Link className="skill-upload" href="/skills">
-            管理账号技能库
+            查看技能库
           </Link>
           <input
             className="skill-search"
@@ -123,7 +129,7 @@ export function SkillPicker({
           )}
           {items
             .filter((skill) =>
-              `${skill.name} ${skill.description}`
+              `${skill.displayName || ""} ${skill.name} ${skill.description}`
                 .toLowerCase()
                 .includes(query.trim().toLowerCase()),
             )
@@ -138,15 +144,21 @@ export function SkillPicker({
                   }}
                 >
                   <strong>
-                    {skill.name}
-                    <small>{skill.scope === "account" ? "账号" : "项目"}</small>
+                    {skill.displayName || skill.name}
+                    <small>
+                      {skill.scope === "public"
+                        ? "公开"
+                        : skill.scope === "account"
+                          ? "账号"
+                          : "项目"}
+                    </small>
                     {selected?.id === skill.id && <Check size={13} />}
                   </strong>
                   <span className="skill-description" title={skill.description}>
                     {skill.description}
                   </span>
                 </button>
-                {skill.scope !== "account" && (
+                {skill.scope !== "account" && skill.scope !== "public" && (
                   <button
                     aria-label={`加入账号技能库 ${skill.name}`}
                     title="加入账号技能库，在其他项目复用"
@@ -172,7 +184,7 @@ export function SkillPicker({
                     <Copy size={15} />
                   </button>
                 )}
-                {skill.scope !== "account" && (
+                {skill.scope !== "account" && skill.scope !== "public" && (
                   <button
                     aria-label={`移除技能 ${skill.name}`}
                     className="skill-delete"

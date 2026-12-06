@@ -59,7 +59,7 @@ async function main() {
         response.url().endsWith("/api/skills") &&
         response.request().method() === "GET",
     );
-    await page.goto("/skills");
+    await page.goto("/skills?tab=mine");
     await skillsLoaded;
     await expect(
       page.getByRole("heading", { name: "我的技能库", exact: true }),
@@ -107,7 +107,7 @@ async function main() {
     await expect(page.locator(".skill-library-card")).toHaveCount(0);
     await page.goto("/");
     await page.getByRole("button", { name: "选择 Skill", exact: true }).click();
-    await expect(page.locator(".skill-select")).toHaveCount(1);
+    await expect(page.locator(".skill-select")).toHaveCount(4);
     await page.keyboard.press("Escape");
     assert.equal(
       (
@@ -315,7 +315,7 @@ async function main() {
       ).status(),
       404,
     );
-    await page.goto("/skills");
+    await page.goto("/skills?tab=mine");
     await page
       .getByRole("button", { name: "删除账号技能 account-qa", exact: true })
       .click();
@@ -355,7 +355,7 @@ async function main() {
     await page
       .getByRole("button", { name: "加入账号技能库 project-qa", exact: true })
       .click();
-    await expect(page.locator(".skill-select")).toHaveCount(2);
+    await expect(page.locator(".skill-select")).toHaveCount(5);
     const copied = (await (await context.request.get("/api/skills")).json())
       .items[0];
     assert.equal(copied.name, "project-qa");

@@ -20,6 +20,7 @@ ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3000
 COPY --from=production-deps --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
+COPY --from=build --chown=node:node /app/public ./public
 COPY --from=build --chown=node:node /app/worker.mjs /app/migrate.mjs ./
 COPY --from=build --chown=node:node /app/db ./db
 RUN node --conditions=react-server worker.mjs --check

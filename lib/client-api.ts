@@ -3,7 +3,8 @@ export type Skill = {
   id: string;
   name: string;
   description: string;
-  scope?: "account" | "project";
+  displayName?: string;
+  scope?: "account" | "project" | "public";
 };
 export class ApiError extends Error {
   constructor(
