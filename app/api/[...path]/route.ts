@@ -25,6 +25,7 @@ import { skillFor, skillUpload } from "@/lib/skills";
 import { listProjects } from "@/lib/project-list";
 import { publicProject, publicAssetUrl } from "@/lib/public-projects";
 import { enqueueImageAction } from "@/lib/image-action-jobs";
+import { assetContentResponse } from "@/lib/asset-response";
 
 type Context = { params: Promise<{ path: string[] }> };
 function publicTask(row: Record<string, unknown>) {
@@ -63,13 +64,12 @@ async function dispatch(request: Request, context: Context) {
     if (path[1] === "projects" && path.length === 3)
       return publicProject(uuid(path[2]));
     if (path[1] === "assets" && path.length === 4 && path[3] === "content")
-      return NextResponse.redirect(
+      return assetContentResponse(
         await publicAssetUrl(
           uuid(path[2]),
           url.searchParams.get("download") === "1",
           url.searchParams.get("preview") === "1",
         ),
-        { status: 307, headers: { "Cache-Control": "no-store" } },
       );
     throw new HttpError(404, "接口不存在");
   }
@@ -176,7 +176,7 @@ async function dispatch(request: Request, context: Context) {
   if (path[0] === "assets" && path[1] && method === "GET") {
     const id = uuid(path[1]);
     if (path[2] === "content")
-      return NextResponse.redirect(
+      return assetContentResponse(
         await assetUrl(
           id,
           owner,
@@ -184,7 +184,6 @@ async function dispatch(request: Request, context: Context) {
           url.searchParams.get("download") === "1",
           url.searchParams.get("preview") === "1",
         ),
-        { status: 307, headers: { "Cache-Control": "private, no-store" } },
       );
     if (path[2] === "url")
       return { url: await assetUrl(id, owner), expiresIn: 3600 };

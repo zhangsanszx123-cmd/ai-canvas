@@ -38,6 +38,7 @@ jobs:
           npm run typecheck
           npm run lint
           node --conditions=react-server --import tsx --test tests/provider-errors.ts
+          node --conditions=react-server --import tsx tests/asset-response.ts
           npm run test:skills:parser
           npm run test:image-bounds
           npm run test:markdown
