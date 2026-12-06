@@ -49,6 +49,8 @@ import { Composer, ModelIcon } from "./composer";
 import { AgentMessages, useAgentConversation } from "./agent-messages";
 import { Attachment } from "./attachment";
 import { Brand } from "./brand";
+import { CaseCreationNote, revealCaseCreation } from "./case-creation-note";
+import { caseCreationFor } from "@/lib/case-studies";
 import { ImagePreview } from "./image-preview";
 import { ImageToolbar } from "./image-toolbar";
 import { imageActionLabels, type ImageActionInput } from "@/lib/image-actions";
@@ -959,6 +961,17 @@ export function Workspace({ projectId }: { projectId: string }) {
             {saveState === "已保存" ? <Check size={12} /> : null}
             {saveState}
           </span>
+          {caseCreationFor(projectId) && (
+            <button
+              className="case-creation-entry"
+              onClick={() => {
+                setTab("chat");
+                requestAnimationFrame(revealCaseCreation);
+              }}
+            >
+              创作说明
+            </button>
+          )}
         </header>
         {!nodes.length && (
           <div className="canvas-empty">
@@ -1068,6 +1081,11 @@ export function Workspace({ projectId }: { projectId: string }) {
             生成工作进程未连接，已提交任务会在连接后继续。
           </div>
         )}
+        <CaseCreationNote
+          projectId={projectId}
+          assets={snapshot.assets}
+          onPreview={setLightbox}
+        />
         <div
           className="chat-messages"
           ref={messages}

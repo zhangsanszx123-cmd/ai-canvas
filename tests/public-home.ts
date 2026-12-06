@@ -53,9 +53,9 @@ async function main() {
       page.getByRole("link", { name: "查看全部", exact: true }),
     ).toHaveCount(0);
     await page.getByRole("button", { name: "Agent 创作", exact: true }).click();
-    await expect(page.locator(".showcase-card")).toHaveCount(2);
-    await page.getByRole("button", { name: "生图探索", exact: true }).click();
     await expect(page.locator(".showcase-card")).toHaveCount(3);
+    await page.getByRole("button", { name: "生图探索", exact: true }).click();
+    await expect(page.locator(".showcase-card")).toHaveCount(2);
     await page.getByRole("button", { name: "全部作品", exact: true }).click();
     await expect(page.locator(".project-delete")).toHaveCount(0);
     assert.equal(

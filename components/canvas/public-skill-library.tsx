@@ -346,6 +346,26 @@ export function PublicSkillLibrary({
                     <dd>{selected.output}</dd>
                   </div>
                 </dl>
+                {selected.caseStudy && (
+                  <Link
+                    className="public-skill-case"
+                    href={`/canvas?projectId=${selected.caseStudy.id}`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={`/api/public/assets/${selected.caseStudy.cover}/content?preview=1`}
+                      alt="SHANXI 品牌宣传海报"
+                      width={120}
+                      height={80}
+                    />
+                    <div>
+                      <span>真实 Skill 案例</span>
+                      <strong>{selected.caseStudy.title}</strong>
+                      <p>查看三张作品与生成提示词，免登录体验画布。</p>
+                    </div>
+                    <ArrowRight size={18} aria-hidden="true" />
+                  </Link>
+                )}
                 <div
                   className="public-skill-detail-tabs"
                   role="tablist"

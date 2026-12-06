@@ -1,8 +1,10 @@
 import "server-only";
 import { getDb } from "./db";
+import { brandIdentityCase } from "./case-studies";
 
 // Curated examples stay in this order, independent of personal project activity.
 const examples = [
+  brandIdentityCase,
   {
     id: "3626d8f0-f73f-48ad-93cf-ecbc60aad7c0",
     cover: "11b22a93-ad16-4320-a1da-730fbbcdd92c",
@@ -38,15 +40,6 @@ const examples = [
     category: "image",
     tags: ["产品摄影", "氛围设计"],
     tone: "amber",
-  },
-  {
-    id: "73948a76-fb44-4604-9dbd-bb06abd70a21",
-    cover: "d684ca8d-8285-4d5c-983f-61a8a82bf79f",
-    title: "山间来信",
-    description: "从一袋咖啡，延伸到完整的品牌视觉探索。",
-    category: "image",
-    tags: ["包装概念", "品牌视觉"],
-    tone: "coffee",
   },
 ] as const;
 

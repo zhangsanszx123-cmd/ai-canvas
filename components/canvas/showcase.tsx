@@ -53,8 +53,14 @@ function CaseCard({
 
 export function Showcase({ cases }: { cases: ShowcaseCase[] }) {
   const [filter, setFilter] = useState<"all" | "agent" | "image">("all");
-  const featured = cases.filter((item) => item.category === "agent");
-  const visual = cases.filter((item) => item.category === "image");
+  // Keep two lead cards and three smaller cards, independent of category totals.
+  const leads = cases.filter((item) => item.category === "agent").slice(0, 2);
+  const matches = (item: ShowcaseCase) =>
+    filter === "all" || item.category === filter;
+  const featured = leads.filter(matches);
+  const visual = cases.filter(
+    (item) => !leads.some((lead) => lead.id === item.id) && matches(item),
+  );
   return (
     <section
       className="showcase"
@@ -97,14 +103,14 @@ export function Showcase({ cases }: { cases: ShowcaseCase[] }) {
         </p>
       ) : (
         <div aria-live="polite" aria-atomic="false">
-          {filter !== "image" && (
+          {featured.length > 0 && (
             <div className="showcase-featured">
               {featured.map((item) => (
                 <CaseCard key={item.id} item={item} featured />
               ))}
             </div>
           )}
-          {filter !== "agent" && (
+          {visual.length > 0 && (
             <div className="showcase-visual">
               {visual.map((item) => (
                 <CaseCard key={item.id} item={item} featured={false} />

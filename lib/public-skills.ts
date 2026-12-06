@@ -2,6 +2,7 @@ import "server-only";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseSkill } from "./skills";
+import { brandIdentityCase } from "./case-studies";
 
 const catalog = [
   {
@@ -24,6 +25,7 @@ const catalog = [
       "请使用品牌视觉全案。品牌是【品牌名称与介绍】，面向【目标人群】，想表达【品牌气质】，已有素材见附件。先规划三张作品的统一视觉与各自用途，再按确定的方向制作。",
     cover: "/skills/brand-identity.webp",
     coverAlt: "咖啡品牌的包装、识别图形、宣传海报与配色组合效果示意",
+    caseStudy: brandIdentityCase,
   },
   {
     id: "e397c21d-90aa-4ba5-97de-8e9349421004",
@@ -51,6 +53,7 @@ const catalog = [
       "请使用电商产品套图。产品是【产品】，参考图见附件，确认的卖点是【真实卖点】，用于【渠道或版式】。先规划主图、细节图和使用场景三张，说明每张的信息重点。",
     cover: "/skills/ecommerce-images.webp",
     coverAlt: "同款便携音箱的干净主图、织物皮革细节与露营场景效果示意",
+    caseStudy: null,
   },
   {
     id: "e397c21d-90aa-4ba5-97de-8e9349421005",
@@ -78,6 +81,7 @@ const catalog = [
       "请使用创意海报设计。主题是【主题】，必须准确出现的文案为【文案】，用于【场景】，希望表达【情绪或风格】。先给三张系列海报的构图方案，保持统一视觉并避免重复版式。",
     cover: "/skills/creative-posters.webp",
     coverAlt: "植物艺术展的钴蓝、黑与米白系列海报效果示意",
+    caseStudy: null,
   },
 ] as const;
 

@@ -948,6 +948,31 @@ button {
   justify-content: space-between;
   padding: 0 15px;
 }
+.case-creation-note { margin: 0 12px 12px; border: 1px solid #dce4dc; border-radius: 10px; background: #f7f9f6; flex-shrink: 0; overflow: hidden; }
+.case-creation-note > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 12px; cursor: pointer; list-style: none; color: #405743; font-size: 13px; }
+.case-creation-note > summary::-webkit-details-marker { display: none; }
+.case-creation-note > summary > strong { flex-shrink: 0; font-weight: 600; }
+.case-creation-note > summary > span { font-size: 11px; color: #6d766d; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.case-creation-note > summary > svg { flex-shrink: 0; }
+.case-creation-note > summary > svg:last-child { margin-left: auto; }
+.case-creation-note[open] > summary > svg:last-child { transform: rotate(180deg); }
+.case-creation-body { padding: 0 12px 16px; max-height: min(450px,42dvh); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.case-creation-intro { font-size: 13px; line-height: 1.8; color: #5b655c; margin: 0 0 4px; }
+.case-creation-skill { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; font-size: 12px; color: #405743; text-decoration: underline; text-underline-offset: 3px; }
+.case-creation-steps { list-style: none; margin: 14px 0 20px; padding: 0; }
+.case-creation-steps li { position: relative; display: flex; align-items: flex-start; gap: 10px; padding: 0 0 18px; }
+.case-creation-steps li:not(:last-child)::before { content: ""; position: absolute; left: 10px; top: 25px; bottom: 3px; width: 1px; background: #d8e1d8; }
+.case-creation-steps li > span { flex-shrink: 0; display: grid; place-items: center; width: 21px; height: 21px; margin-top: 1px; background: #e6ede4; border-radius: 50%; color: #48604c; font-size: 11px; }
+.case-creation-body h3 { font-size: 13px; font-weight: 600; margin: 0 0 5px; }
+.case-creation-steps p { margin: 0; color: #5d665e; font-size: 13px; line-height: 1.8; }
+.case-creation-outputs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin-top: 10px; }
+.case-creation-outputs button { min-width: 0; text-align: left; }
+.case-creation-outputs img { width: 100%; height: auto; aspect-ratio: 3/2; object-fit: cover; border-radius: 5px; }
+.case-creation-outputs strong, .case-creation-outputs span { display: block; font-size: 11px; line-height: 1.7; margin-top: 5px; }
+.case-creation-outputs span { color: #777; font-size: 10px; margin-top: 2px; }
+.case-creation-source { color: #777; font-size: 11px; line-height: 1.8; margin: 16px 0 0; }
+.case-creation-entry { min-height: 32px; padding: 0 10px; border: 1px solid #dce4dc; border-radius: 6px; color: #405743; background: #f7f9f6; white-space: nowrap; font-size: 12px; }
+.case-creation-note summary:focus-visible, .case-creation-note button:focus-visible, .case-creation-note a:focus-visible, .case-creation-entry:focus-visible { outline: 2px solid #48604c; outline-offset: -2px; }
 .chat-header strong {
   font-weight: 500;
   font-size: 12px;
@@ -2056,6 +2081,14 @@ button {
 .public-skill-modal .public-skill-specs { display: grid; gap: 14px; }
 .public-skill-modal .public-skill-specs > div { display: grid; grid-template-columns: 78px minmax(0,1fr); line-height: 1.8; }
 .public-skill-mobile-cover { display: none; }
+.public-skill-case { display: flex; align-items: center; gap: 14px; padding: 14px; margin-bottom: 24px; border: 1px solid #dee5df; border-radius: 9px; background: #f7f9f6; }
+.public-skill-case > img { width: 104px; height: 70px; object-fit: cover; flex-shrink: 0; border-radius: 5px; }
+.public-skill-case > div { min-width: 0; }
+.public-skill-case span { display: block; color: #48604c; font-size: 12px; margin-bottom: 4px; }
+.public-skill-case strong { display: block; font-size: 14px; line-height: 1.7; }
+.public-skill-case p { margin: 4px 0 0; color: #777; font-size: 12px; line-height: 1.7; }
+.public-skill-case > svg { flex-shrink: 0; margin-left: auto; }
+@media (max-width: 767px) { .public-skill-case { flex-wrap: wrap; } .public-skill-case > div { flex: 1; min-width: 150px; } .public-skill-case > svg { display: none; } }
 .public-skill-modal button:focus-visible, .public-skill-modal a:focus-visible { outline: 2px solid #48604c; outline-offset: 3px; }
 .public-skill-modal .public-skill-example button { min-height: 44px; }
 @media (max-width: 767px) {

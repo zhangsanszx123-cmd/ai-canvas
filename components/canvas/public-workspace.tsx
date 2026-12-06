@@ -35,6 +35,8 @@ import { ImagePreview } from "./image-preview";
 import { ImageToolbar } from "./image-toolbar";
 import { Composer, ModelIcon } from "./composer";
 import { Brand } from "./brand";
+import { CaseCreationNote, revealCaseCreation } from "./case-creation-note";
+import { caseCreationFor } from "@/lib/case-studies";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -310,6 +312,17 @@ export function PublicWorkspace({
           <button className="guest-reset-layout" onClick={resetLayout}>
             重置布局
           </button>
+          {caseCreationFor(data.project.id) && (
+            <button
+              className="case-creation-entry"
+              onClick={() => {
+                setTab("chat");
+                requestAnimationFrame(revealCaseCreation);
+              }}
+            >
+              创作说明
+            </button>
+          )}
         </header>
         {!nodes.length && (
           <div className="canvas-empty">这个项目暂时没有画布图片</div>
@@ -392,6 +405,12 @@ export function PublicWorkspace({
             <ArrowLeft size={16} />
           </Link>
         </header>
+        <CaseCreationNote
+          projectId={data.project.id}
+          assets={data.images.map((entry) => entry.asset)}
+          onPreview={setPreview}
+          initiallyOpen
+        />
         <div className="chat-messages">
           {notice && (
             <p className="inline-error" role="alert">
