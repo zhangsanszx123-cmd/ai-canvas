@@ -81,6 +81,7 @@ export async function downloadResult(source: string) {
     const allowed = [
       "toapis.com",
       "toapis.cn",
+      "files.toapis.xyz",
       ...(process.env.TOAPIS_IMAGE_HOSTS || "")
         .split(",")
         .map((h) => h.trim())
