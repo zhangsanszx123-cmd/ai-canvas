@@ -12,7 +12,12 @@
 dist
 storage
 deploy
-docs
+docs/*
+!docs/skills
+docs/skills/*
+!docs/skills/brand-identity-suite
+!docs/skills/ecommerce-product-suite
+!docs/skills/creative-poster-series
 *.log
 
 .next

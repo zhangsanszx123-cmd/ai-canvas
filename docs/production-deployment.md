@@ -2,6 +2,10 @@
 
 ## Parameters
 
+### Runtime Skill files
+
+The three public skills are runtime inputs, not documentation-only files. Keep their directories included in `.dockerignore`, copy `docs/skills` into the runner image, and assert the three `SKILL.md` files exist during the image build. Other docs and original image assets remain excluded from the Docker context. The app healthcheck validates `/api/public/skills` JSON as well as `/`; a streamed Next.js page can return HTTP 200 even when its dynamic content fails, so the home status alone is insufficient. On 2026-12-06 the public skills endpoint returned 500 after deployment while the original Docker healthcheck remained healthy; the previous context excluded all of `docs`, leaving runtime skill reads unavailable.
+
 - Repository: `zhangsanszx123-cmd/ai-canvas` (private).
 - Public origin: `https://canvas.ai-video.site`.
 - SSH user: `ubuntu`, port `22`; dedicated key: `~/.ssh/ai-canvas-deploy`.
