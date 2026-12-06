@@ -37,6 +37,10 @@
 
 ## 自动测试与实际验证范围
 
+游客临时体验可对已有公开案例执行只读浏览器验证：`node --import tsx tests/public-experience.ts <projectId>`（默认 localhost:3000，可通过 TEST_BASE_URL 指定站点）。覆盖拖动、等比例缩放、面板鼠标与键盘调整、重置及刷新恢复，断言没有 API 写请求且公开项目数据不变，并检查手机布局；不创建测试账号、项目或付费任务。
+
+该浏览器验证同时覆盖公开提示词展开/收起/复制及实际参考图读取。参考图授权可运行 `node --env-file=.env --conditions=react-server --import tsx tests/public-reference-access.ts`，使用只读 CTE 夹具执行真实权限查询，验证同项目引用可读，跨项目/跨所有者、无关图片、Markdown、已删除项目及移除结果后的引用访问被拒绝；不修改业务数据。
+
 错误原因映射与 worker 失败落库可独立验证：`node --conditions=react-server --import tsx --test tests/provider-errors.ts`。该测试模拟供应商及数据库，不读取真实凭据，不发起付费请求，覆盖内容审核、账户额度、认证、模型权限、限流、参数错误、未知原因兜底及受理未知保护。
 
 `pnpm test:integration` 需要已启动网页服务、可用数据库和 S3，以及本机 Chrome。先停止工作进程；测试会创建、删除临时账号、项目和 S3 对象。供应商创建、查询及图片返回在测试进程内模拟，真实 ToAPIs 生成不会被调用。

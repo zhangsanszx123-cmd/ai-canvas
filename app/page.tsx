@@ -1,16 +1,19 @@
 import { Suspense } from "react";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
-import { AppHeader } from "@/components/canvas/app-header";
+import { HomeShell } from "@/components/canvas/home-shell";
 import { CreativeHome } from "@/components/canvas/home";
 import { RouteLoading } from "@/components/canvas/route-loading";
+import { showcaseCases } from "@/lib/showcase";
 async function HomeContent() {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const [session, cases] = await Promise.all([
+    auth.api.getSession({ headers: await headers() }),
+    showcaseCases(),
+  ]);
   return (
-    <div className="app-shell">
-      <AppHeader name={session?.user.name} />
-      <CreativeHome authenticated={Boolean(session)} />
-    </div>
+    <HomeShell name={session?.user.name}>
+      <CreativeHome authenticated={Boolean(session)} cases={cases} />
+    </HomeShell>
   );
 }
 export default function Home() {

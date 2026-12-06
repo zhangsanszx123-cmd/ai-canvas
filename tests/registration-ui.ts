@@ -17,7 +17,10 @@ async function checkImagePreview(page: Page) {
   const taskId = randomUUID(),
     nodeId = randomUUID();
   // The upload flow now creates a node; isolate the preview fixture's geometry.
-  await db.query("DELETE FROM ac_nodes WHERE project_id=$1 AND task_id IS NULL", [projectId]);
+  await db.query(
+    "DELETE FROM ac_nodes WHERE project_id=$1 AND task_id IS NULL",
+    [projectId],
+  );
   await db.query(
     "INSERT INTO ac_tasks(id,project_id,owner_id,prompt,config,idempotency_key,request_hash,status,results) VALUES($1,$2,$3,'Preview QA',$4,$5,'test','completed',$6)",
     [
@@ -350,9 +353,11 @@ async function checkFailedNodeDeletion(page: Page) {
   );
 }
 async function checkImageConfig(page: Page, location: string) {
-  if(await page.getByRole("button",{name:"选择创作模式"}).count()){
-    await page.getByRole("button",{name:"选择创作模式"}).click();
-    await page.getByRole("menuitemradio",{name:"生图",exact:true}).click();
+  if (await page.getByRole("button", { name: "选择创作模式" }).count()) {
+    await page.getByRole("button", { name: "选择创作模式" }).click();
+    await page
+      .getByRole("menuitemradio", { name: "生图", exact: true })
+      .click();
   }
   for (const viewport of [
     { width: 1024, height: 406 },
@@ -434,7 +439,9 @@ async function main() {
       .fill(password);
     await page.getByRole("button", { name: "创建账号" }).click();
     await expect(page).toHaveURL(`${base}/protected`);
-    await expect(page.getByRole("heading", { name: "最近项目" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "精选案例", exact: true }),
+    ).toBeVisible();
     await checkImageConfig(page, "home");
     console.log(
       "PASS browser signup automatically logs in without email verification",
@@ -445,8 +452,10 @@ async function main() {
       page.getByRole("heading", { name: "项目", exact: true }),
     ).toBeVisible();
     await page.getByRole("link", { name: "返回创作首页" }).click();
-    await expect(page.getByRole("heading", { name: "最近项目" })).toBeVisible();
-    await page.getByRole("link", { name: "查看全部" }).click();
+    await expect(
+      page.getByRole("heading", { name: "精选案例", exact: true }),
+    ).toBeVisible();
+    await page.getByRole("link", { name: "我的项目", exact: true }).click();
     await expect(
       page.getByRole("heading", { name: "项目", exact: true }),
     ).toBeVisible();
@@ -495,7 +504,10 @@ async function main() {
     await expect(page.locator(".reference-thumb")).toHaveCount(0);
     await checkImagePreview(page);
     await page.getByRole("link", { name: "返回首页" }).click();
-    await expect(page.getByRole("heading", { name: "最近项目" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "精选案例", exact: true }),
+    ).toBeVisible();
+    await page.getByRole("link", { name: "我的项目", exact: true }).click();
     await page.locator("a.project-card").first().click();
     await expect(page).toHaveURL(/\/canvas\?projectId=/);
     await expect(page.locator(".workspace")).toBeVisible();

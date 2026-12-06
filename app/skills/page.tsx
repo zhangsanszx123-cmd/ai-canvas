@@ -1,15 +1,14 @@
 import { Suspense } from "react";
 import { pageUser } from "@/lib/session";
-import { AppHeader } from "@/components/canvas/app-header";
+import { HomeShell } from "@/components/canvas/home-shell";
 import { SkillLibrary } from "@/components/canvas/skill-library";
 import { RouteLoading } from "@/components/canvas/route-loading";
 async function Content() {
   const user = await pageUser();
   return (
-    <main className="app-shell">
-      <AppHeader name={user.name} />
+    <HomeShell name={user.name} active="skills">
       <SkillLibrary />
-    </main>
+    </HomeShell>
   );
 }
 export default function SkillsPage() {

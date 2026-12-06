@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ReactFlow,
+  NodeResizeControl,
   useNodesState,
   type Node,
   type NodeProps,
@@ -25,6 +26,7 @@ import {
   Expand,
   RefreshCw,
   ImagePlus,
+  Copy,
 } from "lucide-react";
 import type { PublicProject } from "@/lib/public-projects";
 import type { Asset } from "@/lib/client-api";
@@ -44,6 +46,21 @@ type PublicImage = Node<{ asset: Asset }, "publicImage">;
 function CanvasImage({ data, selected }: NodeProps<PublicImage>) {
   return (
     <div className={"image-node" + (selected ? " selected" : "")}>
+      {selected &&
+        (["top-left", "top-right", "bottom-left", "bottom-right"] as const).map(
+          (position) => (
+            <NodeResizeControl
+              key={position}
+              position={position}
+              className="image-resize-handle nodrag nopan"
+              minWidth={64}
+              minHeight={64}
+              maxWidth={8192}
+              maxHeight={8192}
+              keepAspectRatio
+            />
+          ),
+        )}
       <img
         className="node-image"
         src={imageDisplayUrl(data.asset.url)}
@@ -55,6 +72,47 @@ function CanvasImage({ data, selected }: NodeProps<PublicImage>) {
   );
 }
 const nodeTypes = { publicImage: CanvasImage };
+function PublicPrompt({ prompt }: { prompt: string }) {
+  const [expanded, setExpanded] = useState(false);
+  const [copyStatus, setCopyStatus] = useState("");
+  return (
+    <section className="guest-prompt" aria-label="创作提示词">
+      <div className="guest-prompt-heading">
+        <strong>创作提示词</strong>
+        <button
+          type="button"
+          aria-label="复制提示词"
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(prompt);
+              setCopyStatus("已复制");
+            } catch {
+              setCopyStatus("复制失败，请展开后手动选择复制");
+            }
+          }}
+        >
+          <Copy size={13} aria-hidden="true" />
+          复制
+        </button>
+      </div>
+      <p
+        className={
+          expanded ? "guest-prompt-text" : "guest-prompt-text collapsed"
+        }
+      >
+        {prompt}
+      </p>
+      <button
+        type="button"
+        aria-expanded={expanded}
+        onClick={() => setExpanded(!expanded)}
+      >
+        {expanded ? "收起提示词" : "展开完整提示词"}
+      </button>
+      <span role="status">{copyStatus}</span>
+    </section>
+  );
+}
 export function PublicWorkspace({
   data,
   authenticated = false,
@@ -66,6 +124,7 @@ export function PublicWorkspace({
   const [tab, setTab] = useState<"canvas" | "chat">("canvas");
   const [pan, setPan] = useState(false);
   const [zoom, setZoom] = useState(100);
+  const [panelWidth, setPanelWidth] = useState(360);
   const [notice, setNotice] = useState("");
   const container = useRef<HTMLDivElement>(null);
   const flow = useRef<ReactFlowInstance<PublicImage>>(null);
@@ -93,6 +152,25 @@ export function PublicWorkspace({
       })),
     );
   }, [data, setNodes]);
+  function resetLayout() {
+    setNodes(
+      data.images.map((image) => ({
+        id: image.id,
+        type: "publicImage",
+        position: { x: image.x, y: image.y },
+        width: image.width,
+        height: image.height,
+        data: { asset: image.asset },
+      })),
+    );
+    setPanelWidth(360);
+    requestAnimationFrame(() => {
+      void flow.current?.fitView({ padding: 0.2, maxZoom: 1 });
+    });
+  }
+  function resizePanel(e: React.PointerEvent<HTMLDivElement>) {
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }
   useEffect(() => {
     let frame = 0;
     const observer = new ResizeObserver(() => {
@@ -113,7 +191,7 @@ export function PublicWorkspace({
   return (
     <main
       className="workspace guest-workspace"
-      style={{ "--panel-width": "360px" } as React.CSSProperties}
+      style={{ "--panel-width": `${panelWidth}px` } as React.CSSProperties}
     >
       <div className="mobile-tabs">
         <button
@@ -167,7 +245,7 @@ export function PublicWorkspace({
           }}
           onMoveEnd={(_, viewport) => setZoom(Math.round(viewport.zoom * 100))}
           onNodeDoubleClick={(_, node) => setPreview(node.data.asset)}
-          nodesDraggable={false}
+          nodesDraggable={!pan}
           nodesConnectable={false}
           elementsSelectable
           deleteKeyCode={null}
@@ -223,7 +301,15 @@ export function PublicWorkspace({
             {data.project.name}
             <ChevronDown size={12} />
           </button>
-          <span className="save-state">只读浏览</span>
+          <span
+            className="guest-experience-label"
+            title="可拖动图片和调整尺寸，修改仅在当前页面生效，刷新恢复原布局"
+          >
+            体验模式 · 修改不保存
+          </span>
+          <button className="guest-reset-layout" onClick={resetLayout}>
+            重置布局
+          </button>
         </header>
         {!nodes.length && (
           <div className="canvas-empty">这个项目暂时没有画布图片</div>
@@ -264,7 +350,38 @@ export function PublicWorkspace({
           </button>
         </div>
       </section>
-      <div className="guest-panel-divider" />
+      <div
+        className="panel-resizer"
+        role="separator"
+        tabIndex={0}
+        aria-label="调整对话面板宽度"
+        aria-orientation="vertical"
+        aria-valuemin={320}
+        aria-valuemax={620}
+        aria-valuenow={panelWidth}
+        onPointerDown={resizePanel}
+        onPointerMove={(e) => {
+          if (e.currentTarget.hasPointerCapture(e.pointerId))
+            setPanelWidth(
+              Math.max(320, Math.min(620, window.innerWidth - e.clientX)),
+            );
+        }}
+        onPointerUp={(e) => {
+          if (e.currentTarget.hasPointerCapture(e.pointerId))
+            e.currentTarget.releasePointerCapture(e.pointerId);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+            e.preventDefault();
+            setPanelWidth((width) =>
+              Math.max(
+                320,
+                Math.min(620, width + (e.key === "ArrowLeft" ? 20 : -20)),
+              ),
+            );
+          }
+        }}
+      />
       <aside
         className={"chat-panel " + (tab === "chat" ? "mobile-active" : "")}
         aria-label="生成对话"
@@ -283,6 +400,26 @@ export function PublicWorkspace({
           )}
           {data.images.map((entry) => (
             <article className="generation-message" key={entry.id}>
+              {entry.prompt && <PublicPrompt prompt={entry.prompt} />}
+              {entry.references.length > 0 && (
+                <div className="guest-references" aria-label="生成参考图">
+                  <span>参考图</span>
+                  {entry.references.map((asset, index) => (
+                    <button
+                      type="button"
+                      key={asset.id}
+                      aria-label={`预览参考图 ${index + 1}`}
+                      onClick={() => setPreview(asset)}
+                    >
+                      <img
+                        src={imageDisplayUrl(asset.url)}
+                        alt={`参考图 ${index + 1}`}
+                        loading="lazy"
+                      />
+                    </button>
+                  ))}
+                </div>
+              )}
               {entry.actionLabel && (
                 <div className="image-action-task-label">
                   图片处理 · {entry.actionLabel}

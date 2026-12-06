@@ -133,7 +133,10 @@ async function main() {
     await expect(page).toHaveURL(/canvas\?projectId=/);
     const blankId = new URL(page.url()).searchParams.get("projectId")!;
     await page.goto("/");
-    await expect(page.locator("a.project-card")).toHaveCount(4);
+    await expect(
+      page.getByRole("heading", { name: "精选案例", exact: true }),
+    ).toBeVisible();
+    await expect(page.locator("a.project-card")).toHaveCount(0);
     await expect(
       page.locator(`a[href="/canvas?projectId=${blankId}"]`),
     ).toHaveCount(0);

@@ -1,14 +1,16 @@
 "use client";
 import { useRef, useState } from "react";
 import { Composer } from "./composer";
-import { Brand } from "./brand";
-import { ProjectGrid } from "./project-grid";
+import { Showcase } from "./showcase";
+import type { ShowcaseCase } from "@/lib/showcase";
 import { api, type Asset, type Skill } from "@/lib/client-api";
 import type { GenerationInput } from "@/lib/models";
 export function CreativeHome({
   authenticated = true,
+  cases = [],
 }: {
   authenticated?: boolean;
+  cases?: ShowcaseCase[];
 }) {
   const pending = useRef<{ payload: string; key: string } | null>(null);
   const projectRequest = useRef<Promise<string> | null>(null);
@@ -67,23 +69,37 @@ export function CreativeHome({
   }
   return (
     <>
-      <section className="home-hero">
-        <h1>
-          <Brand />
-          让创作更简单
-        </h1>
-        <p>你的想法，从这里变成画面</p>
-        <div className="home-composer">
-          <Composer
-            projectId={projectId}
-            ensureProject={ensureProject}
-            onSend={send}
-            onAgentSend={sendAgent}
-          />
+      <section className="gallery-hero" aria-labelledby="gallery-title">
+        <div className="gallery-intro">
+          <h1 id="gallery-title">
+            <span>AI Canvas</span>
+            <span>让创作更简单</span>
+          </h1>
+          <p>描述你的想法，让 Agent 规划，或直接开始生图。</p>
         </div>
-        <span className="keyboard-hint">⌘ / Ctrl + Enter 发送</span>
+        <div className="gallery-creation" id="create">
+          <div className="home-composer">
+            <Composer
+              projectId={projectId}
+              ensureProject={ensureProject}
+              onSend={send}
+              onAgentSend={sendAgent}
+            />
+          </div>
+          <span className="keyboard-hint">⌘ / Ctrl + Enter 发送</span>
+        </div>
       </section>
-      <ProjectGrid recent publicView={!authenticated} />
+      <Showcase cases={cases} />
+      <footer className="flex justify-center py-4" aria-label="网站备案信息">
+        <a
+          href="https://beian.miit.gov.cn/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-11 items-center rounded text-sm font-semibold text-slate-700 underline decoration-slate-300 underline-offset-4 hover:text-indigo-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-600"
+        >
+          皖ICP备2026045230号-1
+        </a>
+      </footer>
     </>
   );
 }

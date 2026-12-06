@@ -1,18 +1,17 @@
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
-import { AppHeader } from "@/components/canvas/app-header";
+import { HomeShell } from "@/components/canvas/home-shell";
 import { ProjectGrid } from "@/components/canvas/project-grid";
 import { Suspense } from "react";
 import { RouteLoading } from "@/components/canvas/route-loading";
 async function ProjectsContent() {
   const session = await auth.api.getSession({ headers: await headers() });
   return (
-    <main className="app-shell">
-      <AppHeader name={session?.user.name} />
+    <HomeShell name={session?.user.name} active="projects">
       <div className="all-projects">
         <ProjectGrid publicView={!session} />
       </div>
-    </main>
+    </HomeShell>
   );
 }
 export default function ProjectsPage() {

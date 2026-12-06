@@ -211,7 +211,9 @@ async function main() {
     await expect(page).toHaveURL(
       `http://localhost:3000/canvas?projectId=${first}`,
     );
-    await expect(page.getByText("只读浏览", { exact: true })).toBeVisible();
+    await expect(
+      page.getByText("体验模式 · 修改不保存", { exact: true }),
+    ).toBeVisible();
     const button = page.getByRole("button", {
       name: "预览画布图片",
       exact: true,
